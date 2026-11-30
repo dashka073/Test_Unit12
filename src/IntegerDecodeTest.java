@@ -13,7 +13,7 @@ public class IntegerDecodeTest {
     @Test
     void emptyString(){
         NumberFormatException e = assertThrows(NumberFormatException.class, () -> Integer.decode(""));
-        assertEquals("Строка нулевой длины", e.getMessage());
+        assertEquals("Zero length string", e.getMessage());
     }
 
     // 3. Знак минус
@@ -28,16 +28,16 @@ public class IntegerDecodeTest {
         assertEquals(Integer.valueOf(42), Integer.decode("+42"));
     }
 
-    // 5. Префикс "Ox"
+    // 5. Префикс "0x"
     @Test
     void decodesHexWithLowerPrefix(){
-        assertEquals(Integer.valueOf(31), Integer.decode("Ox1F"));
+        assertEquals(Integer.valueOf(31), Integer.decode("0x1F"));
     }
 
-    // 6. Префикс "OX"
+    // 6. Префикс "0X"
     @Test
     void decodesHexWithUpperPrefix(){
-        assertEquals(Integer.valueOf(10), Integer.decode("OXA"));
+        assertEquals(Integer.valueOf(10), Integer.decode("0XA"));
     }
 
     // 7. Префикс "#"
@@ -56,5 +56,24 @@ public class IntegerDecodeTest {
     @Test
     void invalidChars(){
         assertThrows(NumberFormatException.class, () -> Integer.decode("abc"));
+    }
+
+    // 10. Восьмеричное число: ведущий ноль и дальше ещё цифры
+    @Test
+    void decodesOctal(){
+        assertEquals(Integer.valueOf(8), Integer.decode("010"));
+    }
+
+    // 11. Знак в неправильном месте (после префикса)
+    @Test
+    void signInWrongPosition(){
+        NumberFormatException e = assertThrows(NumberFormatException.class, () -> Integer.decode("0x-5"));
+        assertEquals("Sign character in wrong position", e.getMessage());
+    }
+
+    // 12. Минимальное int: модуль не помещается в int, срабатывает catch
+    @Test
+    void decodesMinValue(){
+        assertEquals(Integer.valueOf(Integer.MIN_VALUE), Integer.decode("-2147483648"));
     }
 }
